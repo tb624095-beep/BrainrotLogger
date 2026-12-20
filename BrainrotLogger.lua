@@ -24,6 +24,15 @@ local function validateInventory(inventory)
 	end
 end
 
+local function currentCount(inventory, itemId)
+	local count = inventory[itemId]
+	if count == nil then
+		return 0
+	end
+	validateCount(count, "inventory count")
+	return count
+end
+
 function Logger.Record(player, itemId, before, after, reason)
 	validatePlayer(player)
 	validateItemId(itemId)
@@ -55,9 +64,9 @@ function Logger.Add(player, inventory, itemId, amount, reason)
 		error("amount must be a positive integer", 2)
 	end
 
-	local before = inventory[itemId] or 0
-	validateCount(before, "inventory count")
+	local before = currentCount(inventory, itemId)
 	local after = before + amount
+	validateCount(after, "resulting inventory count")
 
 	inventory[itemId] = after
 	Logger.Record(player, itemId, before, after, reason)
@@ -71,8 +80,7 @@ function Logger.Remove(player, inventory, itemId, amount, reason)
 		error("amount must be a positive integer", 2)
 	end
 
-	local before = inventory[itemId] or 0
-	validateCount(before, "inventory count")
+	local before = currentCount(inventory, itemId)
 	if amount > before then
 		error("cannot remove more items than the inventory contains", 2)
 	end
